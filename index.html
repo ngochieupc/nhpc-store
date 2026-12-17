@@ -20,7 +20,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdro
 .btn-g{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff}
 .btn-o{background:linear-gradient(135deg,#ff9a3d,var(--orange));color:#fff}
 .btn-w{background:#fff;border:2px solid var(--line);color:var(--text)}
-.btn:hover,.btn:focus{outline:none;box-shadow:0 0 0 3px rgba(21,153,71,.35)}
+.btn:hover{box-shadow:0 0 0 3px rgba(21,153,71,.35)}.btn:focus,.pill:focus{outline:5px solid #ff7a1a;outline-offset:2px;transform:scale(1.05)}
 .hero{background:linear-gradient(120deg,#0c7a38 0%,#159947 45%,#f5a623 130%);color:#fff}
 .hero-in{max-width:1240px;margin:auto;padding:44px 20px 38px}
 .hero h1{margin:0 0 10px;font-size:clamp(28px,4.4vw,46px);line-height:1.2}
@@ -38,9 +38,9 @@ section{padding-top:34px}
 .sec-h .bar{width:8px;height:36px;border-radius:6px;background:linear-gradient(180deg,var(--orange),#f5a623)}
 .sec-h h2{margin:0;font-size:clamp(24px,3vw,34px)}
 .sec-h p{margin:2px 0 0;color:var(--mut);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
-.card{display:flex;gap:16px;background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:20px;transition:transform .15s,box-shadow .15s,border-color .15s}
-.card:hover,.card:focus{outline:none;border-color:var(--orange);transform:translateY(-3px);box-shadow:0 14px 34px rgba(18,36,26,.14)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),430px));gap:18px;justify-content:center;align-items:stretch}
+.card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;height:100%;background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:24px 22px;transition:transform .15s,box-shadow .15s,border-color .15s}.card>div{display:flex;flex-direction:column;align-items:center;flex:1;width:100%}.card .dl{margin-top:auto}.card .count{margin-top:8px}
+.card:hover{border-color:var(--orange);transform:translateY(-3px);box-shadow:0 14px 34px rgba(18,36,26,.14)}.card:focus{outline:5px solid #ff7a1a;outline-offset:3px;border-color:#ff7a1a;transform:scale(1.035);box-shadow:0 0 0 8px rgba(255,122,26,.25),0 18px 42px rgba(18,36,26,.22);z-index:2;position:relative}
 .ic{flex:0 0 84px;width:84px;height:84px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:26px;overflow:hidden}
 .ic img{width:100%;height:100%;object-fit:cover}
 .card h3{margin:0 0 6px;font-size:21px;line-height:1.3}
@@ -65,10 +65,10 @@ footer{background:#0e2a1a;color:#d9e8dd;margin-top:50px}
 .mbox img{width:min(300px,80%);border-radius:16px;border:1px solid var(--line)}
 @media(max-width:640px){.brand{display:none}.grid{grid-template-columns:1fr}nav.pills{top:65px}}
 .pairbox{grid-column:1/-1;border:3px solid var(--pc);border-radius:24px;padding:16px;background:var(--pb)}
-.pair-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:2px 4px 14px}
+.pair-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:center;text-align:center;margin:2px 4px 14px}
 .pair-h b{font-size:20px;color:var(--pc)}
 .pair-h span{font-size:15px;color:#44534a;font-weight:600}
-.pair-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.pair-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),430px));gap:18px;justify-content:center;align-items:stretch}
 @media(max-width:640px){.pair-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -227,6 +227,10 @@ function closeModal(){document.querySelectorAll(".modal").forEach(m=>m.classList
 function toggleFS(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}
 window.addEventListener("scroll",()=>{document.getElementById("toTop").style.display=window.scrollY>400?"block":"none";});
 render();loadCounts();
+</script>
+<script>
+function spatialNav(e){const keys=["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"];if(!keys.includes(e.key))return;const els=[...document.querySelectorAll("a.card,.btn,.pill,.pro-pair a,#toTop")].filter(el=>el.offsetParent!==null&&el.getClientRects().length);if(!els.length)return;const cur=document.activeElement;if(!els.includes(cur)){e.preventDefault();els[0].focus();return;}const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e18;for(const el of els){if(el===cur)continue;const q=el.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,dx=x-cx,dy=y-cy;let ok=false,score=0;if(e.key==="ArrowLeft"&&dx<-10){ok=true;score=-dx+Math.abs(dy)*3}if(e.key==="ArrowRight"&&dx>10){ok=true;score=dx+Math.abs(dy)*3}if(e.key==="ArrowUp"&&dy<-10){ok=true;score=-dy+Math.abs(dx)*1.5}if(e.key==="ArrowDown"&&dy>10){ok=true;score=dy+Math.abs(dx)*1.5}if(ok&&score<bs){bs=score;best=el}}if(best){e.preventDefault();best.focus({preventScroll:true});best.scrollIntoView({block:"center",behavior:"smooth"})}}
+document.addEventListener("keydown",spatialNav);
 </script>
 </body>
 </html>
