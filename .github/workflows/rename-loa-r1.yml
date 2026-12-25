@@ -1,0 +1,21 @@
+name: Rename Loa R1 APK
+on:
+  push:
+    paths: ['.github/workflows/rename-loa-r1.yml']
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename APK and update card
+        run: |
+          git mv apk/Loa_R1_Smart_Control_Full_0_bcbg.apk apk/Loa_Nhac_v1.3.apk
+          python3 -c "import pathlib; p=pathlib.Path('index.html'); s=p.read_text(encoding='utf-8'); assert 'Loa Nhạc — Điều Khiển Loa R1' in s; assert 'App điều khiển loa Phicomm R1 AI Box: tìm loa trong mạng nhà, phát nhạc, chỉnh âm lượng (bản v1.3)' in s; s=s.replace('Loa Nhạc — Điều Khiển Loa R1','Loa R1 Smart Control — Điều Khiển Loa R1'); s=s.replace('App điều khiển loa Phicomm R1 AI Box: tìm loa trong mạng nhà, phát nhạc, chỉnh âm lượng (bản v1.3)','Loa R1 Smart Control bản v2.0.0: điều khiển loa Phicomm R1, Bluetooth, Gemini AI, DLNA, Home Assistant webhook, Zing/YouTube qua cổng 8081.'); p.write_text(s,encoding='utf-8')"
+          rm .github/workflows/rename-loa-r1.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Loa R1 Smart Control v2.0.0: doi ten APK thanh Loa_Nhac_v1.3.apk va sua the (Bluetooth, Gemini, DLNA), giu slug dem luot tai'
+          git push origin HEAD:main
